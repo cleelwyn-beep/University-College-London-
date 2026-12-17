@@ -1,0 +1,61 @@
+/* Editorial typography & archival light/dark color tokens */
+:root {
+  --f-d: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --f-b: 'DM Sans', system-ui, sans-serif;
+  --f-m: 'DM Mono', ui-monospace, monospace;
+
+  --bg: #f1e9d8;
+  --paper: #f9f3e6;
+  --paper2: #ebe1cb;
+  --ink: #241f1b;
+  --ink2: #4b433b;
+  --muted: #6a5f53;
+  --faint: #6f6456;
+
+  --accent: #6b1d2b;
+  --bar: #6b1d2b;
+  --accent-soft: rgba(107, 29, 43, 0.08);
+  --accent-line: rgba(107, 29, 43, 0.35);
+
+  --gold: #a1802f;
+  --gold-ink: #7a5d1c;
+  --gold-soft: rgba(161, 128, 47, 0.12);
+  --plum: #6d5a78;
+
+  --rule: rgba(36, 31, 27, 0.14);
+  --rule2: rgba(36, 31, 27, 0.3);
+  --shadow: 0 1px 0 rgba(36, 31, 27, 0.04), 0 12px 24px -16px rgba(60, 40, 20, 0.3);
+
+  --hero: #1c1512;
+  --hero-ink: #efe6d3;
+  --grain: 0.05;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #14110e;
+  --paper: #1c1814;
+  --paper2: #26211b;
+  --ink: #ede4d2;
+  --ink2: #cfc5b2;
+  --muted: #a79c8a;
+  --faint: #92877a;
+
+  --accent: #cf7a86;
+  --bar: #9a3a4b;
+  --accent-soft: rgba(207, 122, 134, 0.1);
+  --accent-line: rgba(207, 122, 134, 0.4);
+
+  --gold: #c6a65f;
+  --gold-ink: #cdb16f;
+  --gold-soft: rgba(198, 166, 95, 0.1);
+  --plum: #a893b5;
+
+  --rule: rgba(237, 228, 210, 0.12);
+  --rule2: rgba(237, 228, 210, 0.26);
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 16px 28px -18px rgba(0, 0, 0, 0.75);
+
+  --hero: #0f0c0a;
+  --grain: 0.035;
+  color-scheme: dark;
+}

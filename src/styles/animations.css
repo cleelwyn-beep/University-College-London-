@@ -1,0 +1,214 @@
+/* EDITORIAL TRANSITIONS, HERO CHOREOGRAPHY & REDUCED MOTION */
+@keyframes slideFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes slideFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes profileEnter {
+  from {
+    opacity: 0;
+    transform: translateX(28px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes profileExit {
+  from {
+    opacity: 0;
+    transform: translateX(-28px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes itemIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes msgFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes msgFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes heroRevealUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes heroArtIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 0.22;
+    transform: none;
+  }
+}
+
+@keyframes heroArtInMobile {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 0.14;
+    transform: none;
+  }
+}
+
+@keyframes heroMarkIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Staggered archival card, timeline & character reveals */
+.section.active .card,
+.section.active .timeline-item,
+.section.active .char-card {
+  animation: itemIn 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(min(var(--d, 0), 8) * 70ms + 90ms);
+}
+
+/* Editorial slide & profile transition classes */
+.anim-slide-right {
+  animation: slideFromRight 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.anim-slide-left {
+  animation: slideFromLeft 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.anim-profile-enter {
+  animation: profileEnter 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.anim-profile-exit {
+  animation: profileExit 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hero entrance choreography on #overview */
+.hero.active.hero-choreo .hero-art {
+  animation: heroArtIn 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards;
+}
+
+.hero.active.hero-choreo .hero-mark {
+  animation: heroMarkIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.16s backwards;
+}
+
+.hero.active.hero-choreo .hero-top {
+  animation: heroRevealUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.04s backwards;
+}
+
+.hero.active.hero-choreo h1 {
+  animation: heroRevealUp 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards;
+}
+
+.hero.active.hero-choreo .hero-tagline {
+  animation: heroRevealUp 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.22s backwards;
+}
+
+.hero.active.hero-choreo .stat-item {
+  animation: heroRevealUp 0.64s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--stat-i, 0) * 65ms + 290ms);
+}
+
+.section.active.about-choreo .intro-block {
+  animation: heroRevealUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.22s backwards;
+}
+
+.section.active.about-choreo .callout {
+  animation: heroRevealUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.32s backwards;
+}
+
+@media (max-width: 900px) {
+  .hero.active.hero-choreo .hero-art {
+    animation-name: heroArtInMobile;
+  }
+}
+
+/* View Transitions API smooth theme crossfade */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.38s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Strictly honor reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
+  }
+}
