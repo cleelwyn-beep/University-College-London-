@@ -36,3 +36,37 @@ export const reduceMotionMedia = window.matchMedia('(prefers-reduced-motion: red
 export function prefersReducedMotion(): boolean {
   return reduceMotionMedia.matches;
 }
+
+/**
+ * Jumps immediately to the requested vertical scroll offset with zero smooth-scroll
+ * animation, bypassing `html { scroll-behavior: smooth }` on all browsers (including iOS Safari).
+ */
+export function scrollToInstant(top = 0): void {
+  const targetY = Math.max(0, Math.round(top));
+  const html = document.documentElement;
+  const body = document.body;
+  const prevHtmlBehavior = html.style.scrollBehavior;
+  const prevBodyBehavior = body.style.scrollBehavior;
+
+  html.style.scrollBehavior = 'auto';
+  body.style.scrollBehavior = 'auto';
+
+  try {
+    window.scrollTo({ top: targetY, left: 0, behavior: 'instant' as ScrollBehavior });
+  } catch {
+    window.scrollTo(0, targetY);
+  }
+  html.scrollTop = targetY;
+  body.scrollTop = targetY;
+
+  // Flush layout so the instant jump commits before restoring scrollBehavior
+  void html.offsetHeight;
+
+  html.style.scrollBehavior = prevHtmlBehavior;
+  body.style.scrollBehavior = prevBodyBehavior;
+}
+
+export function scrollToTopInstant(): void {
+  scrollToInstant(0);
+}
+

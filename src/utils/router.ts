@@ -3,7 +3,7 @@ import type { SidebarController } from '../components/Sidebar';
 import { CHARACTER_BY_ID, getCharactersByParent } from '../data/characters';
 import { ALL_SECTIONS, SECTION_BY_ID } from '../data/sections';
 import { SITE_CONFIG } from '../data/site';
-import { padNumber, prefersReducedMotion } from './dom';
+import { padNumber, prefersReducedMotion, scrollToInstant, scrollToTopInstant } from './dom';
 
 export type ViewState =
   | { kind: 'slide'; index: number; id: string }
@@ -79,6 +79,7 @@ export function initRouter(
   const barName = document.getElementById('barName') as HTMLElement;
 
   let state: ViewState | null = null;
+  const savedParentScroll = new Map<string, number>();
 
   const syncHistory = (id: string, mode: HistoryMode) => {
     if (mode === 'none') return;
@@ -136,7 +137,28 @@ export function initRouter(
       }
     }
 
+    // Restore saved scroll position only when returning from a character profile to its parent cast section
+    let restoreScrollY: number | null = null;
+    if (prevState?.kind === 'profile') {
+      if (section.id === prevState.parentId && savedParentScroll.has(section.id)) {
+        restoreScrollY = savedParentScroll.get(section.id) ?? 0;
+      }
+      savedParentScroll.delete(prevState.parentId);
+    }
+
     state = { kind: 'slide', index, id: section.id };
+
+    // Hide outgoing content and jump to y=0 BEFORE activating/painting incoming sections
+    // so the previous section is never visibly dragged upward
+    heroEl?.classList.remove('active', ...ANIM_CLASSES, 'hero-choreo');
+    aboutEl?.classList.remove('about-choreo');
+    for (const sec of allSectionEls) {
+      sec.classList.remove('active', ...ANIM_CLASSES);
+    }
+
+    if (restoreScrollY === null) {
+      scrollToTopInstant();
+    }
 
     heroEl?.classList.toggle('active', isOverview);
     for (const sec of allSectionEls) {
@@ -169,7 +191,12 @@ export function initRouter(
       ? SITE_CONFIG.documentTitle
       : `${section.navLabel} — ${SITE_CONFIG.titleSuffix}`;
 
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    // Commit final instant scroll position before starting entrance animation
+    if (restoreScrollY !== null) {
+      scrollToInstant(restoreScrollY);
+    } else {
+      scrollToTopInstant();
+    }
 
     if (isOverview) {
       replayAnimation([heroEl, aboutEl], animClass);
@@ -216,6 +243,11 @@ export function initRouter(
     const parentLabel = parentEntry?.section.navLabel ?? 'Cast';
     const shouldAnimate = options.animate !== false && !prefersReducedMotion();
 
+    // Save the cast list scroll position before drilling into a profile
+    if (prevState?.kind === 'slide' && prevState.id === character.parentId) {
+      savedParentScroll.set(character.parentId, window.scrollY);
+    }
+
     const animClass: AnimationKind = shouldAnimate
       ? options.transition ?? 'anim-profile-enter'
       : 'none';
@@ -227,13 +259,15 @@ export function initRouter(
       parentId: character.parentId,
     };
 
-    // Activate profile directly without flashing #overview or parent section
-    heroEl?.classList.remove('active');
+    // Hide outgoing content and jump cleanly to y=0 before revealing the profile
+    heroEl?.classList.remove('active', ...ANIM_CLASSES, 'hero-choreo');
     replayHeroChoreography(heroEl, aboutEl, false);
     for (const sec of allSectionEls) {
-      sec.classList.toggle('active', sec.id === profileId);
+      sec.classList.remove('active', ...ANIM_CLASSES);
     }
+    scrollToTopInstant();
 
+    profileEl.classList.add('active');
     document.body.classList.add('inner');
     syncNavActive(parentIndex, Boolean(options.immediateIndicator || !prevState));
 
@@ -253,7 +287,7 @@ export function initRouter(
     barGroup.textContent = parentLabel;
     document.title = `${character.name} — ${parentLabel} | ${SITE_CONFIG.titleSuffix}`;
 
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    scrollToTopInstant();
     replayAnimation([profileEl], animClass);
 
     syncHistory(profileId, options.history ?? 'push');
@@ -348,7 +382,22 @@ export function initRouter(
   window.addEventListener('hashchange', onLocationChange);
 
   const boot = () => {
+    if ('scrollRestoration' in history) {
+      try {
+        history.scrollRestoration = 'manual';
+      } catch {
+        // Ignore in restricted contexts
+      }
+    }
     resolveHash(window.location.hash, 'replace', false);
+
+    // Override any native browser fragment-anchor jump on direct #section deep links
+    window.requestAnimationFrame(() => {
+      if (window.scrollY > 0) {
+        scrollToTopInstant();
+        readingProgress.refresh();
+      }
+    });
   };
 
   return {
